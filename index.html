@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olo · a little robot that dances with you</title>
+<meta name="description" content="Olo is a small hand-built robot that feels a pat, a lift and a word, and dances with you until the last song.">
+<meta property="og:title" content="Olo · a little robot that dances with you">
+<meta property="og:description" content="A hand-built quadruped by Tuba, made at APS-II, Chiba Institute of Technology.">
+<meta property="og:image" content="assets/olo-real.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1520'/%3E%3Ccircle cx='20' cy='34' r='10' fill='none' stroke='%23cfe9ff' stroke-width='5'/%3E%3Crect x='30' y='24' width='4' height='18' fill='%23cfe9ff'/%3E%3Ccircle cx='46' cy='37' r='6' fill='none' stroke='%23cfe9ff' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Sora:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FBF3EC; --lilac:#DDC8EE; --rose:#EBC2D8; --kesari:#F4782D; --akane:#D30000; --plum:#5C1142;
+  --paper:#FFFDF9; --ink:#5C1142; --muted:#8a5a78; --pix:#cfe9ff; --oled:#16121a;
+  --sans:'Sora',system-ui,sans-serif; --hand:'Caveat',cursive; --mono:'JetBrains Mono',ui-monospace,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+img,video{max-width:100%;display:block}
+a{color:var(--akane)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+/* lattice motif */
+.lattice{position:absolute;pointer-events:none;opacity:.5;z-index:0}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:rgba(251,243,236,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(92,17,66,.08)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+nav .logo{font-weight:800;letter-spacing:-.03em;font-size:22px;color:var(--akane);text-decoration:none;display:flex;gap:10px;align-items:center}
+nav ul{list-style:none;display:flex;gap:22px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+nav ul a{color:var(--ink);text-decoration:none;opacity:.7}
+nav ul a:hover{opacity:1;color:var(--akane)}
+/* hero */
+.hero{position:relative;overflow:hidden;min-height:calc(100vh - 60px);display:flex;align-items:center}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;position:relative;z-index:1;padding-top:40px;padding-bottom:60px}
+.hero h1{font-size:clamp(88px,14vw,190px);font-weight:800;letter-spacing:-.06em;line-height:.85;color:var(--akane)}
+.hero .tag{font-size:clamp(20px,2.2vw,26px);font-weight:300;max-width:520px;margin-top:22px}
+.hero .meta{font-family:var(--mono);font-size:13px;letter-spacing:.12em;margin-top:26px;opacity:.7}
+.screen{background:var(--oled);border-radius:22px;padding:18px;box-shadow:inset 0 0 0 6px #2a2230,0 24px 40px -18px rgba(92,17,66,.55);width:min(100%,300px);margin-top:30px}
+.screen svg{display:block;width:100%;height:auto}
+.hero figure{position:relative}
+.hero figure img{border-radius:28px;box-shadow:0 30px 60px -30px rgba(92,17,66,.5)}
+.hand{font-family:var(--hand);font-weight:700}
+.hero figcaption{position:absolute;left:18px;bottom:-14px;background:var(--paper);padding:6px 16px 8px;border-radius:12px;font-size:26px;transform:rotate(-3deg);box-shadow:0 10px 20px -12px rgba(92,17,66,.5)}
+/* sections */
+section{position:relative;padding:110px 0;overflow:hidden}
+section.alt{background:#f7ecf1}
+.label{font-family:var(--mono);font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);display:flex;gap:14px;align-items:baseline}
+.label b{font-size:46px;letter-spacing:-.04em;color:var(--kesari);font-family:var(--sans);font-weight:800}
+h2{font-size:clamp(36px,5vw,64px);line-height:1;letter-spacing:-.04em;font-weight:800;color:var(--akane);margin:18px 0 28px;max-width:900px}
+h3{font-size:26px;letter-spacing:-.02em;font-weight:800;color:var(--plum);margin-bottom:8px}
+.lead{font-size:clamp(19px,1.8vw,22px);max-width:760px}
+.lead p+p{margin-top:16px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.polaroid{background:var(--paper);padding:12px 12px 46px;box-shadow:0 18px 34px -16px rgba(92,17,66,.45);position:relative;transform:rotate(var(--r,0deg))}
+.polaroid img,.polaroid video{width:100%;aspect-ratio:var(--ar,4/5);object-fit:cover;background:#eee}
+.polaroid .cap{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-family:var(--hand);font-size:24px;font-weight:700}
+.tape{position:absolute;width:96px;height:28px;top:-13px;left:50%;margin-left:-48px;transform:rotate(-4deg);opacity:.85;background:repeating-linear-gradient(45deg,var(--rose) 0 9px,#f3d4e4 9px 18px)}
+.tape.l{background:repeating-linear-gradient(90deg,var(--lilac) 0 6px,#e8daf4 6px 12px)}
+.tape.k{background:repeating-linear-gradient(45deg,#f9a36d 0 8px,#fbbd92 8px 16px)}
+/* function cards */
+.fn{display:grid;grid-template-columns:120px 1fr 1fr;gap:36px;padding:44px 0;border-top:1px dashed rgba(92,17,66,.25);align-items:start}
+.fn:first-of-type{border-top:none}
+.fn .no{font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:var(--muted)}
+.fn .no span{display:block;font-family:var(--hand);font-size:44px;letter-spacing:0;color:var(--kesari);line-height:1;margin-top:6px}
+.fn p{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-family:var(--mono);font-size:12.5px;background:var(--paper);border:1.5px dashed var(--plum);border-radius:999px;padding:4px 12px}
+.flow{list-style:none;display:grid;gap:8px;margin-top:12px}
+.flow li{display:grid;grid-template-columns:150px 1fr;gap:12px;background:var(--paper);border-radius:12px;padding:10px 14px;font-size:16px}
+.flow li b{color:var(--akane);font-weight:600}
+.fig{background:var(--paper);border-radius:22px;padding:22px;box-shadow:0 18px 34px -22px rgba(92,17,66,.45)}
+.fig figcaption{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--muted);margin-top:12px}
+.note{background:var(--rose);border-radius:4px;padding:16px 18px 18px;font-size:16px;margin-top:14px;transform:rotate(-.6deg);box-shadow:0 10px 20px -14px rgba(92,17,66,.5)}
+.note.l{background:var(--lilac);transform:rotate(.6deg)}
+.note b{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+/* face demo */
+.demo{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.demo .screen{width:100%;max-width:420px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns button{font-family:var(--hand);font-weight:700;font-size:24px;color:var(--plum);border:none;border-radius:14px;padding:6px 18px 8px;cursor:pointer;background:var(--rose);box-shadow:0 4px 0 #c99ab4;transition:transform .08s,box-shadow .08s}
+.btns button:nth-child(2){background:var(--lilac);box-shadow:0 4px 0 #b59fcb}
+.btns button:nth-child(3){background:#fbd0b3;box-shadow:0 4px 0 #e3a47c}
+.btns button:nth-child(4){background:#d9ecdf;box-shadow:0 4px 0 #a9cbb3}
+.btns button:active{transform:translateY(3px);box-shadow:0 1px 0 #c99ab4}
+.shake{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:translate(2px,0)}50%{transform:translate(-2px,1px)}100%{transform:translate(1px,-1px)}}
+.blink{transform-origin:center;transform-box:fill-box;animation:blink 4s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.floaty{animation:floaty 1.2s ease-out forwards}
+@keyframes floaty{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-22px)}}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:60px}
+.stat{background:var(--paper);border-radius:20px;padding:22px}
+.stat b{display:block;font-size:46px;font-weight:800;letter-spacing:-.04em;color:var(--akane);line-height:1}
+.stat span{font-size:15px}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:20px}
+.step{background:var(--paper);border-radius:22px;padding:24px;position:relative}
+.step .n{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--muted)}
+.step h3{margin:8px 0 6px;color:var(--akane)}
+.step p{font-size:16px}
+.dream{margin-top:30px;display:grid;grid-template-columns:260px 1fr;gap:30px;align-items:center;background:var(--oled);color:var(--cream);border-radius:28px;padding:28px 34px}
+.dream h3{color:#fbd0b3;font-size:34px}
+.dream p{opacity:.85}
+/* about */
+dl.about{display:grid;grid-template-columns:200px 1fr;gap:14px 30px;margin-top:10px}
+dl.about dt{font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;padding-top:4px}
+dl.about dd{font-size:17px}
+/* gallery */
+.gallery{columns:3 280px;column-gap:22px;margin-top:20px}
+.gallery .polaroid{break-inside:avoid;margin:0 0 30px}
+footer{padding:50px 0 70px;font-family:var(--mono);font-size:12px;letter-spacing:.08em;color:var(--muted)}
+footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+@media (max-width:900px){
+  nav ul{display:none}
+  .hero .wrap,.cols{grid-template-columns:1fr}
+  .fn{grid-template-columns:1fr;gap:16px}
+  .stats,.steps{grid-template-columns:1fr 1fr}
+  .dream{grid-template-columns:1fr}
+  dl.about{grid-template-columns:1fr;gap:4px}
+  dl.about dd{margin-bottom:12px}
+  .flow li{grid-template-columns:1fr;gap:2px}
+  section{padding:80px 0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <pattern id="kumiko" width="60" height="60" patternUnits="userSpaceOnUse"><path d="M0 30 L30 0 L60 30 L30 60 Z M30 0 V60 M0 30 H60" fill="none" stroke="#DDC8EE" stroke-width="2"/><circle cx="30" cy="30" r="6" fill="none" stroke="#EBC2D8" stroke-width="2"/></pattern>
+</defs></svg>
+
+<nav><div class="wrap">
+  <a class="logo" href="#top">Olo</a>
+  <ul><li><a href="#why">01 Why</a></li><li><a href="#how">02 How it works</a></li><li><a href="#next">03 Next</a></li><li><a href="#about">04 About</a></li><li><a href="#making">05 Making</a></li></ul>
+</div></nav>
+
+<header class="hero" id="top">
+  <svg class="lattice" style="right:-60px;top:-60px" width="640" height="640"><rect width="640" height="640" fill="url(#kumiko)"/></svg>
+  <div class="wrap">
+    <div>
+      <h1>Olo</h1>
+      <p class="tag">A little hand-built robot that feels a <b style="color:var(--akane)">pat</b>, a <b style="color:var(--akane)">lift</b> and a <b style="color:var(--akane)">word</b>, and dances with you until the last song.</p>
+      <div class="screen"><svg id="hero-face" viewBox="0 0 128 64" aria-label="Olo's face"></svg></div>
+      <p class="meta">TUBA · 2026 · APS-II</p>
+    </div>
+    <figure>
+      <img src="assets/olo-real.jpg" alt="Render of Olo: two white dome segments on a pale frame with four pink legs and an OLED face">
+      <figcaption class="hand">the digital twin</figcaption>
+    </figure>
+  </div>
+</header>
+
+<section id="why">
+  <div class="wrap cols">
+    <div class="reveal">
+      <div class="label"><b>01</b> WHY</div>
+      <h2>A +1 for the dance floor</h2>
+      <div class="lead">
+        <p>Grisha invited us, and our +1, to the year-end party at FabCafe. I love dancing. But I am usually the last one still dancing, and dancing alone makes me shy.</p>
+        <p>So I decided to build my +1. Olo is a small robot that matches my energy, until the last song.</p>
+        <p>Until now I have always built software, as an engineer and product manager in ecommerce and fintech. Olo is the first hardware product I have ever made.</p>
+      </div>
+    </div>
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+      <div class="polaroid" style="--r:-4deg;--ar:3/4"><div class="tape"></div><video src="assets/walk.mp4" autoplay muted loop playsinline></video><div class="cap">first walk</div></div>
+      <div class="polaroid" style="--r:3deg;--ar:3/4;margin-top:50px"><div class="tape l"></div><video src="assets/alive.mp4" autoplay muted loop playsinline></video><div class="cap">it lives!</div></div>
+      <p class="hand" style="grid-column:1/-1;font-size:28px;text-align:center">Robots move in stiff, repeated steps. People dance side to side, and up and down. Olo should too.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="alt">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label"><b>02</b> HOW IT WORKS</div>
+      <h2>One small brain, three senses, eight joints</h2>
+      <p class="lead">Olo is based on Sesame, an open-source four-legged robot by Dorian Todd. One ESP32-S3 SuperMini runs everything. Its face, its legs and its lift sensor all share the same two I²C wires.</p>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.1<span>brain</span></div>
+      <div>
+        <h3>Everything on two wires</h3>
+        <p>The ESP32-S3 talks to the face, the leg driver and the distance sensor over one I²C bus, SDA and SCL. Each part answers to its own address, so one pair of wires is enough.</p>
+        <div class="chips"><span class="chip">OLED 0x3C</span><span class="chip">PCA9685 0x40</span><span class="chip">VL53L0X 0x29</span><span class="chip">touch GPIO 6</span><span class="chip">mic GPIO 5</span></div>
+      </div>
+      <figure class="fig">
+        <svg viewBox="0 0 460 300" width="100%" role="img" aria-label="Wiring diagram: ESP32-S3 in the centre, connected by the I2C bus to the OLED face, the PCA9685 servo driver and the VL53L0X distance sensor, plus a touch pad on GPIO 6 and a microphone on GPIO 5">
+          <g font-family="Sora" font-size="13" fill="#5C1142">
+            <path d="M40 150 H420" stroke="#F4782D" stroke-width="5" stroke-linecap="round"/>
+            <path d="M40 162 H420" stroke="#DDC8EE" stroke-width="5" stroke-linecap="round"/>
+            <text x="40" y="186" font-family="JetBrains Mono" font-size="11" fill="#8a5a78">I²C · SDA + SCL</text>
+            <rect x="170" y="190" width="120" height="70" rx="14" fill="#5C1142"/><text x="230" y="222" text-anchor="middle" fill="#FBF3EC" font-weight="800">ESP32-S3</text><text x="230" y="241" text-anchor="middle" fill="#EBC2D8" font-size="11">SuperMini</text>
+            <path d="M230 190 V162" stroke="#5C1142" stroke-width="3"/>
+            <g><rect x="20" y="40" width="120" height="66" rx="12" fill="#16121a"/><circle cx="58" cy="74" r="12" fill="none" stroke="#cfe9ff" stroke-width="4"/><rect x="77" y="62" width="3" height="22" fill="#cfe9ff"/><circle cx="100" cy="78" r="7" fill="none" stroke="#cfe9ff" stroke-width="3"/><text x="80" y="128" text-anchor="middle">face · OLED</text><path d="M80 106 V150" stroke="#5C1142" stroke-width="3"/></g>
+            <g><rect x="170" y="40" width="120" height="66" rx="12" fill="#EBC2D8"/><text x="230" y="70" text-anchor="middle" font-weight="800">PCA9685</text><text x="230" y="90" text-anchor="middle" font-size="11">8 servos</text><text x="230" y="128" text-anchor="middle">legs</text><path d="M230 106 V150" stroke="#5C1142" stroke-width="3"/></g>
+            <g><rect x="320" y="40" width="120" height="66" rx="12" fill="#DDC8EE"/><text x="380" y="70" text-anchor="middle" font-weight="800">VL53L0X</text><text x="380" y="90" text-anchor="middle" font-size="11">laser distance</text><text x="380" y="128" text-anchor="middle">lift</text><path d="M380 106 V150" stroke="#5C1142" stroke-width="3"/></g>
+            <g><circle cx="80" cy="250" r="26" fill="#d9d2cc" stroke="#5C1142" stroke-width="3"/><text x="80" y="292" text-anchor="middle">touch · GPIO 6</text><path d="M106 250 H170" stroke="#5C1142" stroke-width="3" stroke-dasharray="5 5"/></g>
+            <g><rect x="352" y="228" width="56" height="44" rx="8" fill="#1f8a55"/><circle cx="380" cy="250" r="12" fill="#c9c9cf"/><text x="380" y="292" text-anchor="middle">mic · GPIO 5</text><path d="M352 250 H290" stroke="#5C1142" stroke-width="3" stroke-dasharray="5 5"/></g>
+          </g>
+        </svg>
+        <figcaption>Fig. 1 · Three parts share two wires. The touch pad and mic use their own pins.</figcaption>
+      </figure>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.2<span>face</span></div>
+      <div>
+        <h3>O | o: a face that reacts</h3>
+        <p>A 128 × 64 OLED shows Olo's face: a big eye, a line, a small eye. It blinks on its own and changes mood when something happens. When Olo hears a word, the eyes close, the word bounces in, then the eyes blink back.</p>
+        <p class="hand" style="font-size:24px">Try it →</p>
+      </div>
+      <div class="demo">
+        <div class="screen"><svg id="demo-face" viewBox="0 0 128 64" aria-label="Interactive face demo"></svg></div>
+        <div class="btns"><button data-m="happy">pat ♥</button><button data-m="panic">lift!</button><button data-m="text" data-t="Hello!">say hello</button><button data-m="sarcastic">meh</button></div>
+      </div>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.3<span>touch</span></div>
+      <div>
+        <h3>Pat → happy</h3>
+        <p>A metal disc inside the dome is wired to GPIO 6, one of the ESP32-S3's built-in touch pins. Olo keeps learning what "not touched" feels like. A reading 8% above that means a finger.</p>
+        <ul class="flow"><li><b>tap</b>happy face</li><li><b>three taps</b>love</li><li><b>stroke (hold 1.2 s)</b>love, then sleepy when you let go</li></ul>
+      </div>
+      <div class="polaroid" style="--r:2deg;--ar:4/3"><div class="tape"></div><img src="assets/touch.jpg" alt="Metal disc touch pad next to the microcontroller" loading="lazy"><div class="cap">the touch disc</div></div>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.4<span>lift</span></div>
+      <div>
+        <h3>Pick me up → panic!</h3>
+        <p>A tiny laser distance sensor looks down at the floor, 20 times a second. While Olo rests, it learns how high the floor is. When the floor is suddenly 10 cm farther away, or gone, for 0.3 s, Olo has been lifted: X eyes, stars, a scream. Put it down for 0.5 s and it is happy again.</p>
+        <div class="note"><b>problem</b>Fast lifts worked but slow ones didn't: the floor height kept updating as Olo rose.</div>
+        <div class="note l"><b>fix</b>Only learn the floor below 15 cm, and re-start the sensor by itself if it resets.</div>
+      </div>
+      <div class="polaroid" style="--r:-2deg;--ar:4/3"><div class="tape l"></div><img src="assets/tof.jpg" alt="Small laser distance sensor unit" loading="lazy"><div class="cap">laser distance sensor</div></div>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.5<span>voice</span></div>
+      <div>
+        <h3>Talk → it listens</h3>
+        <p>A small microphone amplifier on GPIO 5 records at 16 kHz. Olo streams the sound to a laptop, over USB or over its own Wi-Fi when it runs on battery. Whisper turns it into words offline, and the command goes back to Olo in about half a second.</p>
+        <div class="chips"><span class="chip">sit</span><span class="chip">stand</span><span class="chip">hello → wave</span><span class="chip">dance</span><span class="chip">walk</span><span class="chip">stop</span><span class="chip">rest</span></div>
+        <div class="note"><b>problem</b>It took 18 s to answer, and heard "sit" as "sick".</div>
+        <div class="note l"><b>fix</b>A smarter "you stopped talking" check, plus a list of sound-alikes. "Can you sit?" works too.</div>
+      </div>
+      <div class="polaroid" style="--r:2deg;--ar:4/3"><div class="tape k"></div><img src="assets/mic.jpg" alt="Microphone amplifier module" loading="lazy"><div class="cap">the tiny mic</div></div>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.6<span>legs</span></div>
+      <div>
+        <h3>Eight joints that don't brown out</h3>
+        <p>Each leg has two MG90S servos, a hip and a knee. A PCA9685 driver moves all eight from the same I²C wires. Olo moves at 240° per second, and at a gentle 60° per second while calibrating.</p>
+        <div class="note"><b>problem</b>When all eight servos moved at once, the battery voltage dipped and Olo rebooted.</div>
+        <div class="note l"><b>fix</b>A soft start, and servos that start 60 ms apart instead of all together.</div>
+      </div>
+      <div class="polaroid" style="--r:-2deg;--ar:4/3"><div class="tape"></div><img src="assets/servos.jpg" alt="Eight servos wired to the driver board" loading="lazy"><div class="cap">8 servos</div></div>
+    </div>
+
+    <div class="fn reveal">
+      <div class="no">2.7<span>body</span></div>
+      <div>
+        <h3>A two-segment centipede</h3>
+        <p>The body is printed in PLA as two segments, with the legs at the centre of each one. The frosted dome caps glow, and each comes off with two screws to reach the board or the battery. The hinge between the segments is made from my own screws and bends up to 25°.</p>
+      </div>
+      <div class="polaroid" style="--r:2deg;--ar:4/3"><div class="tape l"></div><img src="assets/centipede.jpg" alt="3D model of the two-segment body" loading="lazy" style="object-fit:contain;background:#fff"><div class="cap">2 segments · 4 legs</div></div>
+    </div>
+
+    <div class="stats reveal">
+      <div class="stat"><b>8</b><span>servos, two per leg</span></div>
+      <div class="stat"><b>3</b><span>senses: touch, lift, voice</span></div>
+      <div class="stat"><b>0.5 s</b><span>to understand a word, offline</span></div>
+      <div class="stat"><b>20</b><span>firmware builds so far</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="next">
+  <svg class="lattice" style="left:-60px;bottom:-60px" width="520" height="420"><rect width="520" height="420" fill="url(#kumiko)"/></svg>
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="reveal">
+      <div class="label"><b>03</b> WHAT COMES NEXT</div>
+      <h2>The road to the party</h2>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><div class="n">1 · PRINT</div><h3>Test the body</h3><p>Print the two segments and the glow caps, and check that Olo can stand and walk in its new body.</p></div>
+      <div class="step"><div class="n">2 · MOVE</div><h3>Teach my moves</h3><p>Side to side and up and down, so Olo dances like a person, not a machine.</p></div>
+      <div class="step"><div class="n">3 · LISTEN</div><h3>"Olo, dance!"</h3><p>Start and stop the dance just by asking.</p></div>
+      <div class="step"><div class="n">4 · PARTY</div><h3>FabCafe</h3><p>Dance together at the year-end party, until the last song.</p></div>
+    </div>
+    <div class="dream reveal">
+      <svg viewBox="40 60 720 720" width="100%" aria-label="Olo as a DJ with headphones and two turntables">
+        <g fill="none" stroke-width="9" stroke-linecap="round" stroke-dasharray="14 16"><path d="M120 560 c-30 -40 30 -60 0 -100 s30 -60 0 -100" stroke="#c7a9e0"/><path d="M680 560 c30 -40 -30 -60 0 -100 s-30 -60 0 -100" stroke="#EBC2D8"/></g>
+        <path d="M190 440 C190 250 300 205 400 205 C500 205 610 250 610 440 Z" fill="#FBF3EC" stroke="#EBC2D8" stroke-width="5"/>
+        <rect x="230" y="255" width="340" height="170" rx="40" fill="#1b1520" stroke="#3a2c3e" stroke-width="6"/>
+        <circle cx="318" cy="338" r="48" fill="none" stroke="#cfe9ff" stroke-width="16"/><rect x="394" y="304" width="12" height="66" rx="6" fill="#cfe9ff"/><circle cx="480" cy="352" r="25" fill="none" stroke="#cfe9ff" stroke-width="12"/>
+        <path d="M196 330 C196 120 604 120 604 330" fill="none" stroke="#F4782D" stroke-width="20" stroke-linecap="round"/>
+        <rect x="160" y="290" width="64" height="110" rx="26" fill="#D30000"/><rect x="576" y="290" width="64" height="110" rx="26" fill="#D30000"/>
+        <rect x="90" y="470" width="620" height="150" rx="26" fill="#3b1530" stroke="#5C1142" stroke-width="5"/>
+        <ellipse cx="240" cy="545" rx="110" ry="44" fill="#0e0b10"/><ellipse cx="240" cy="545" rx="22" ry="9" fill="#F4782D"/>
+        <ellipse cx="560" cy="545" rx="110" ry="44" fill="#0e0b10"/><ellipse cx="560" cy="545" rx="22" ry="9" fill="#DDC8EE"/>
+        <text x="400" y="605" text-anchor="middle" font-family="Sora" font-weight="800" font-size="22" fill="#FBF3EC" opacity=".8">SMELL DJ</text>
+      </svg>
+      <div><div class="label" style="color:#EBC2D8">ULTIMATELY</div><h3>A smell DJ</h3><p>One day Olo will mix scents the way a DJ mixes songs, and fill the room with the mood of the music.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="alt">
+  <div class="wrap cols" style="align-items:start">
+    <div class="reveal">
+      <div class="label"><b>04</b> ABOUT THE WORK</div>
+      <h2>Olo</h2>
+      <dl class="about">
+        <dt>Maker</dt><dd>Tuba</dd>
+        <dt>Year</dt><dd>2026</dd>
+        <dt>Materials</dt><dd>3D-printed PLA, ESP32-S3 SuperMini, PCA9685 servo driver, eight MG90S servos, SSD1306 OLED, VL53L0X distance sensor, AE-MICAMP microphone, metal touch disc</dd>
+        <dt>Software</dt><dd>Arduino firmware on the ESP32-S3, with face, touch, lift and voice added; offline speech recognition with Whisper on the laptop</dd>
+        <dt>Based on</dt><dd><a href="https://github.com/dorianborian/sesame-robot">Sesame Robot</a> by Dorian Todd (open source, Apache-2.0) and the Loftwork printing_V3 kit</dd>
+        <dt>Made at</dt><dd>Antidisciplinary Project Studio II (APS-II), Chiba Institute of Technology</dd>
+        <dt>Thanks</dt><dd>Grisha Szep and the APS-II studio · FabCafe, for the party that started it</dd>
+      </dl>
+    </div>
+    <div class="reveal">
+      <h3 style="margin-top:70px">The maker</h3>
+      <p class="lead" style="font-size:18px">I'm Tuba, a designer-engineer. My brand, Tekna, stands for technology made with craft. I have worked as an engineer and product manager in ecommerce and fintech, as a fintech advisor, and as an entrepreneur, between Japan and India. I love building things. Until APS-II I had only ever built software. Olo is my first hardware build: soldering, wiring, printing, firmware and all.</p>
+      <div class="polaroid" style="--r:-2deg;--ar:4/3;max-width:420px;margin-top:30px"><div class="tape k"></div><img src="assets/olo-face.jpg" alt="Close-up of Olo's OLED face with half-lidded sarcastic eyes" loading="lazy"><div class="cap">Olo, unimpressed</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="making">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="label"><b>05</b> MAKING</div>
+      <h2>How it was made</h2>
+    </div>
+    <div class="gallery">
+      <div class="polaroid" style="--r:-2deg;--ar:4/3"><div class="tape"></div><img src="assets/perfboard.jpg" alt="Blank perfboard with a voltage regulator" loading="lazy"><div class="cap">a blank board</div></div>
+      <div class="polaroid" style="--r:2deg;--ar:4/5"><div class="tape l"></div><img src="assets/volt.jpg" alt="Multimeter reading 5.03 volts" loading="lazy"><div class="cap">5.03 V ✓</div></div>
+      <div class="polaroid" style="--r:-1deg;--ar:4/5"><div class="tape k"></div><img src="assets/brain.jpg" alt="Finished brain board with the servo driver" loading="lazy"><div class="cap">the brain</div></div>
+      <div class="polaroid" style="--r:2deg;--ar:4/5"><div class="tape"></div><img src="assets/hub.jpg" alt="Servo hub board with servo cables" loading="lazy"><div class="cap">power + hub</div></div>
+      <div class="polaroid" style="--r:-2deg;--ar:4/5"><div class="tape l"></div><img src="assets/first-face.jpg" alt="The OLED face lighting up for the first time" loading="lazy"><div class="cap">first face</div></div>
+      <div class="polaroid" style="--r:1deg;--ar:4/5"><div class="tape k"></div><img src="assets/printing.jpg" alt="3D printer printing pink legs" loading="lazy"><div class="cap">printing legs</div></div>
+      <div class="polaroid" style="--r:-2deg;--ar:4/5"><div class="tape"></div><img src="assets/parts.jpg" alt="All the parts laid out" loading="lazy"><div class="cap">all the parts</div></div>
+      <div class="polaroid" style="--r:2deg;--ar:4/5"><div class="tape l"></div><img src="assets/sketch.jpg" alt="Hand sketch of the dome body" loading="lazy"><div class="cap">first sketch</div></div>
+      <div class="polaroid" style="--r:-1deg;--ar:4/3"><div class="tape k"></div><img src="assets/sphere.jpg" alt="3D model of the round glow head" loading="lazy" style="object-fit:contain;background:#fff"><div class="cap">the same, in 3D</div></div>
+      <div class="polaroid" style="--r:2deg;--ar:3/4"><div class="tape"></div><video src="assets/glow-head.mp4" autoplay muted loop playsinline></video><div class="cap">dome + face</div></div>
+      <div class="polaroid" style="--r:-2deg;--ar:4/3"><div class="tape l"></div><img src="assets/hinge.jpg" alt="Close-up of the hinge between the two segments" loading="lazy" style="object-fit:contain;background:#fff"><div class="cap">hinge from my screws</div></div>
+      <div class="polaroid" style="--r:1deg;--ar:3/4"><div class="tape k"></div><video src="assets/tape.mp4" autoplay muted loop playsinline></video><div class="cap">two bodies, taped</div></div>
+      <div class="polaroid" style="--r:-2deg;--ar:3/2"><div class="tape"></div><img src="assets/olo-cute.png" alt="Cartoon of Olo bouncing to music" loading="lazy"><div class="cap">Olo, cartoon</div></div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>OLO · TUBA · 2026</span><span>Built on Sesame Robot by Dorian Todd (Apache-2.0)</span></div></footer>
+
+<script>
+/* OLED faces: Olo's O | o, plus the moods from the firmware */
+const NS='http://www.w3.org/2000/svg', PIX='#cfe9ff';
+function el(t,a,p){const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);p.appendChild(n);return n}
+function draw(svg,mood,text){
+  svg.innerHTML='';const g=el('g',{class:mood==='panic'?'shake':''},svg);
+  if(mood==='idle'){
+    el('circle',{cx:40,cy:31,r:13,fill:'none',stroke:PIX,'stroke-width':4.5,class:'blink'},g);
+    el('rect',{x:62.5,y:21,width:3.5,height:19,rx:1.7,fill:PIX},g);
+    el('circle',{cx:86,cy:35,r:7,fill:'none',stroke:PIX,'stroke-width':3.5,class:'blink'},g);
+  }else if(mood==='sarcastic'){
+    // half-lidded eyes, one raised brow, a smirk
+    el('path',{d:'M26 31 A14 14 0 0 0 54 31 Z',fill:PIX},g);
+    el('path',{d:'M24 30 L56 32',stroke:PIX,'stroke-width':3.5,'stroke-linecap':'round'},g);
+    el('rect',{x:62.5,y:24,width:3.5,height:14,rx:1.7,fill:PIX},g);
+    el('path',{d:'M78 36 A8 8 0 0 0 94 36 Z',fill:PIX},g);
+    el('path',{d:'M76 37 L96 34',stroke:PIX,'stroke-width':3,'stroke-linecap':'round'},g);
+    el('path',{d:'M78 22 Q86 16 95 20',fill:'none',stroke:PIX,'stroke-width':2.6,'stroke-linecap':'round'},g);
+    el('path',{d:'M54 52 Q62 55 72 49',fill:'none',stroke:PIX,'stroke-width':2.6,'stroke-linecap':'round'},g);
+    el('ellipse',{cx:20,cy:48,rx:6,ry:3,fill:'#EBC2D8'},g);el('ellipse',{cx:106,cy:48,rx:6,ry:3,fill:'#EBC2D8'},g);
+  }else if(mood==='happy'){
+    for(const x of [41,87]) el('path',{d:`M${x-12} 36 Q${x} 18 ${x+12} 36`,fill:'none',stroke:PIX,'stroke-width':5,'stroke-linecap':'round'},g);
+    el('path',{d:'M54 46 Q64 54 74 46',fill:'none',stroke:PIX,'stroke-width':3,'stroke-linecap':'round'},g);
+    for(let i=0;i<3;i++){const h=el('path',{d:'M0 3 C0 0 4 0 4 3 C4 0 8 0 8 3 C8 6 4 8 4 10 C4 8 0 6 0 3Z',fill:PIX,class:'floaty',transform:`translate(${12+i*48} ${10+i%2*6})`},g);h.style.animationDelay=(i*.2)+'s'}
+  }else if(mood==='panic'){
+    for(const x of [41,87]) el('path',{d:`M${x-9} 20 L${x+9} 36 M${x+9} 20 L${x-9} 36`,stroke:PIX,'stroke-width':5,'stroke-linecap':'round'},g);
+    el('ellipse',{cx:64,cy:50,rx:8,ry:9,fill:PIX},g);
+    for(const [x,y] of [[12,10],[116,48],[18,52]]) el('path',{d:`M${x} ${y-5} L${x+1.5} ${y-1.5} L${x+5} ${y} L${x+1.5} ${y+1.5} L${x} ${y+5} L${x-1.5} ${y+1.5} L${x-5} ${y} L${x-1.5} ${y-1.5}Z`,fill:PIX},g);
+  }else if(mood==='text'){
+    const t=el('text',{x:64,y:40,'text-anchor':'middle','font-family':'Sora, sans-serif','font-weight':800,'font-size':22,fill:PIX},g);t.textContent=text;
+  }
+}
+const timers=new Map();
+function setFace(svg,m,t){clearTimeout(timers.get(svg));draw(svg,m,t);if(m!=='idle')timers.set(svg,setTimeout(()=>setFace(svg,'idle'),m==='panic'?2200:2000))}
+const hero=document.getElementById('hero-face'), demo=document.getElementById('demo-face');
+draw(hero,'idle'); draw(demo,'idle');
+let k=0; setInterval(()=>{k++; if(k%3===0) setFace(hero,'sarcastic')},2500);
+document.querySelectorAll('.btns button').forEach(b=>b.onclick=()=>setFace(demo,b.dataset.m,b.dataset.t));
+/* gentle reveal on scroll */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(r=>io.observe(r));
+</script>
+</body>
+</html>
