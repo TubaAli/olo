@@ -129,6 +129,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
   .flow li{grid-template-columns:1fr;gap:2px}
   section{padding:80px 0}
 }
+@media (max-width:560px){.steps{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
@@ -169,7 +170,7 @@ footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
         <p>Until now I have always built software, as an engineer and product manager in ecommerce and fintech. Olo is the first hardware product I have ever made.</p>
       </div>
     </div>
-    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:22px">
+    <div class="reveal" style="display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start">
       <div class="polaroid" style="--r:-4deg;--ar:3/4"><div class="tape"></div><video src="assets/walk.mp4" autoplay muted loop playsinline></video><div class="cap">first walk</div></div>
       <div class="polaroid" style="--r:3deg;--ar:3/4;margin-top:50px"><div class="tape l"></div><video src="assets/alive.mp4" autoplay muted loop playsinline></video><div class="cap">it lives!</div></div>
       <p class="hand" style="grid-column:1/-1;font-size:28px;text-align:center">Robots move in stiff, repeated steps. People dance side to side, and up and down. Olo should too.</p>
